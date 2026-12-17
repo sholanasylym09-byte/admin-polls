@@ -322,7 +322,7 @@ class ExampleTest extends TestCase
 
     public function test_fake_responses()
     {
-        $this->artisan('polls:fake-responses', ['poll' => 1, 'count' => 6])->assertSuccessful();
+        $this->artisan('polls:fake-responses', ['poll' => Poll::firstOrFail()->id, 'count' => 6])->assertSuccessful();
         $s = app(Reports::class)->stats(Poll::first());
         $this->assertSame(6,$s['questions'][0]['answered']);
         $this->assertSame(6,array_sum($s['questions'][0]['distribution']));
