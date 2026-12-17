@@ -14,5 +14,5 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo("/admin/login");
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $middleware->redirectGuestsTo("/admin/login");
+
     })->create();
