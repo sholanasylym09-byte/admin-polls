@@ -8,7 +8,7 @@ class PollRequest extends FormRequest
 {
     public function rules(): array
     {
-        return ['title' => 'required|string|min:3|max:255', 'description' => 'required|string|max:2000', 'category_id' => 'required|integer|exists:categories,id', 'starts_at' => 'nullable|date', 'ends_at' => 'nullable|date'.($this->starts_at ? '|after:starts_at' : ''), 'questions' => 'required|array|list|min:1', 'questions.*' => 'required|array', 'questions.*.id' => 'nullable|integer', 'questions.*.type' => 'required|in:single,multiple,text,scale', 'questions.*.text' => 'required|string|min:3|max:255', 'questions.*.required' => 'sometimes|boolean', 'questions.*.condition' => 'nullable|string', 'questions.*.options' => 'sometimes|array|list', 'questions.*.options.*.id' => 'nullable|integer', 'questions.*.options.*.text' => 'required|string|max:128', 'questions.*.scale_max' => 'nullable|integer|in:5,10', 'questions.*.min_choices' => 'nullable|integer|min:1|max:6', 'questions.*.max_choices' => 'nullable|integer|min:1|max:6'];
+        return ['title' => 'required|string|min:3|max:255', 'description' => 'required|string|max:2000', 'category_id' => 'required|integer|exists:categories,id', 'starts_at' => 'nullable|date', 'ends_at' => 'nullable|date'.($this->starts_at ? '|after:starts_at' : ''), 'questions' => 'required|array|list|min:1', 'questions.*' => 'required|array', 'questions.*.id' => 'nullable|integer', 'questions.*.type' => 'required|in:single,multiple,text,scale', 'questions.*.text' => 'required|string|min:3|max:255', 'questions.*.required' => 'sometimes|boolean', 'questions.*.condition' => 'nullable|string', 'questions.*.options' => 'sometimes|array|list', 'questions.*.options.*' => 'required|array', 'questions.*.options.*.id' => 'nullable|integer', 'questions.*.options.*.text' => 'required|string|max:128', 'questions.*.scale_max' => 'nullable|integer|in:5,10', 'questions.*.min_choices' => 'nullable|integer|min:1|max:6', 'questions.*.max_choices' => 'nullable|integer|min:1|max:6'];
     }
 
     public function prepareForValidation()
@@ -26,7 +26,7 @@ class PollRequest extends FormRequest
                     });
                 }
 
-return $q;
+                return $q;
             })->all()]);
         }
     }
@@ -48,7 +48,8 @@ return $q;
                     $key = mb_strtolower($o['text']);
                     if (isset($seen[$key])) {
                         $err("options.$j.text", 'Повтор варианта');
-                    }$seen[$key] = 1;
+                    }
+                    $seen[$key] = 1;
                 }
                 if ($q['type'] === 'multiple' ? (! isset($q['min_choices'],$q['max_choices']) || $q['min_choices'] > $q['max_choices'] || $q['max_choices'] > $n) : (isset($q['min_choices']) || isset($q['max_choices']))) {
                     $err('min_choices', 'Проверьте границы выбора');

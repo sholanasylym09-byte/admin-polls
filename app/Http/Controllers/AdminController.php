@@ -81,7 +81,8 @@ class AdminController
     {
         if ($n = $category->polls()->withTrashed()->count()) {
             return back()->withErrors(['category' => "Нельзя удалить. Опросов в категории — $n"]);
-        }$category->delete();
+        }
+        $category->delete();
 
         return back()->with('ok', 'Категория удалена');
     }

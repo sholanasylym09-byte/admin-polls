@@ -23,10 +23,14 @@ class AppServiceProvider extends ServiceProvider
                     return;
                 }
                 $fields = collect($action === 'updated' ? $m->getChanges() : $m->getAttributes())->except(['updated_at', 'digest', 'password', 'remember_token']);
+                if ($action === 'deleted' && method_exists($m, 'trashed') && $m->trashed()) {
+                    $fields = collect(['deleted_at' => $m->getAttributes()['deleted_at']]);
+                    $action = 'archived';
+                }
                 if (! $fields->count()) {
                     return;
                 }
-                DB::table('audits')->insert(['user_id' => auth()->id(), 'ip' => request()->ip(), 'action' => $action, 'entity' => class_basename($m), 'entity_id' => $m->id, 'created_at' => now(), 'changes' => $fields->map(fn ($v, $k) => ['old' => $action === 'created' ? null : $m->getRawOriginal($k), 'new' => $action === 'deleted' ? null : $v])->toJson(JSON_UNESCAPED_UNICODE)]);
+                DB::table('audits')->insert(['user_id' => auth()->id(), 'ip' => request()->ip(), 'action' => $action, 'entity' => class_basename($m), 'entity_id' => $m->id, 'created_at' => now(), 'changes' => $fields->map(fn ($v, $k) => ['old' => in_array($action, ['created', 'archived']) ? null : $m->getRawOriginal($k), 'new' => $action === 'deleted' ? null : $v])->toJson(JSON_UNESCAPED_UNICODE)]);
             });
         }
     }
