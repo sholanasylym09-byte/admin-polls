@@ -1,24 +1,16 @@
 <?php
-
 namespace App\Providers;
-
-use Illuminate\Support\ServiceProvider;
-
-class AppServiceProvider extends ServiceProvider
-{
-    /**
-     * Register any application services.
-     */
-    public function register(): void
-    {
-        //
-    }
-
-    /**
-     * Bootstrap any application services.
-     */
-    public function boot(): void
-    {
-        //
-    }
+use Illuminate\Support\Facades\{DB,Gate,Event};
+class AppServiceProvider extends \Illuminate\Support\ServiceProvider{
+function boot():void{
+Gate::define('write',[\App\Policies\AdminPolicy::class,'write']);
+foreach(['created','updated','deleted'] as $action){
+Event::listen("eloquent.$action: App\\Models\\*",function($event,$data)use($action){
+$m=$data[0];if(app()->runningInConsole()&&!app()->runningUnitTests()||!auth()->check()||!request()->is('admin/*'))return;
+$fields=collect($action==='updated'?$m->getChanges():$m->getAttributes())->except(['updated_at','digest','password','remember_token']);
+if(!$fields->count())return;
+DB::table('audits')->insert(['user_id'=>auth()->id(),'ip'=>request()->ip(),'action'=>$action,'entity'=>class_basename($m),'entity_id'=>$m->id,'created_at'=>now(),'changes'=>$fields->map(fn($v,$k)=>['old'=>$action==='created'?null:$m->getRawOriginal($k),'new'=>$action==='deleted'?null:$v])->toJson(JSON_UNESCAPED_UNICODE)]);
+});
+}
+}
 }
