@@ -1,0 +1,1 @@
+<label>С<input name="from" type="date" value="{{request('from')}}"></label><label>По<input name="to" type="date" value="{{request('to')}}"></label>
