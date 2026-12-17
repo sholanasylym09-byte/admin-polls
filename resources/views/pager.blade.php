@@ -1,0 +1,1 @@
+@if($paginator->hasPages())<div class="row">@if($paginator->previousPageUrl())<a href="{{$paginator->previousPageUrl()}}">← Назад</a>@endif Страница {{$paginator->currentPage()}} из {{$paginator->lastPage()}} @if($paginator->nextPageUrl())<a href="{{$paginator->nextPageUrl()}}">Далее →</a>@endif</div>@endif
