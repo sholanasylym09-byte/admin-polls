@@ -1,0 +1,40 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "MySQL 8.4 · локальная база",
+      "type": "process",
+      "command": "C:\\OSPanel\\modules\\MySQL-8.4\\bin\\mysqld.exe",
+      "args": [
+        "--no-defaults",
+        "--datadir=${workspaceFolder}\\localdb",
+        "--bind-address=127.0.0.1",
+        "--port=3381",
+        "--mysqlx=OFF",
+        "--console"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Отклик · запустить сервер",
+      "type": "process",
+      "command": "php",
+      "args": [
+        "artisan",
+        "serve",
+        "--port=8187"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Проверить проект",
+      "type": "process",
+      "command": "php",
+      "args": [
+        "artisan",
+        "test"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}
