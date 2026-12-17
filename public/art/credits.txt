@@ -1,0 +1,5 @@
+Flower, sparkles, crescent moon and ribbon SVGs © Google, Noto Emoji v2.042, Apache License 2.0
+https://github.com/googlefonts/noto-emoji/tree/v2.042/svg
+Nunito variable font, SIL OFL 1.1
+https://github.com/google/fonts/tree/main/ofl/nunito
+Original bunny.svg for Отклик.

@@ -1,7 +1,7 @@
 @extends('layout')
 @section('content')
-<div class="row"><h1>{{$trash?'Удалённые опросы':'Опросы'}} <small>{{$polls->total()}}</small></h1>
-@can('write') @unless($trash)<a class="btn end" href="/admin/polls/create">＋ Создать опрос</a>@endunless @endcan</div>
+<div class="hero"><div><small>Рабочее пространство</small><h1>{{$trash?'Удалённые опросы':'Опросы'}} <small>{{$polls->total()}}</small></h1></div>@include('mascot')
+@can('write') @unless($trash)<a class="btn" href="/admin/polls/create">＋ Создать опрос</a>@endunless @endcan</div>
 <form class="row filter"><input name="q" placeholder="Поиск по названию" value="{{request('q')}}">
 @foreach(['category_id'=>['Все категории',$categories->pluck('title','id')],'status'=>['Все статусы',['draft'=>'Черновик','published'=>'Опубликован','closed'=>'Закрыт']],'sort'=>['По дате',['count'=>'По ответам']],'dir'=>['По убыванию',['asc'=>'По возрастанию']]] as $key=>[$label,$list])
 <select aria-label="{{$label}}" name="{{$key}}"><option value="">{{$label}}</option>@foreach($list as $id=>$name)<option value="{{$id}}" @selected(request($key)==$id)>{{$name}}</option>@endforeach</select>
@@ -19,3 +19,4 @@
 @empty <section class="card">Опросов не найдено</section> @endforelse
 {{$polls->links('pager')}}
 @endsection
+

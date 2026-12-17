@@ -1,0 +1,1 @@
+<div class="mascot" aria-hidden="true"><img class="bunny" src="/art/bunny.svg" alt=""><img class="bow" src="/art/1f380.svg" alt=""><img class="stars" src="/art/2728.svg" alt=""><img class="bloom" src="/art/1f338.svg" alt=""><img class="moon" src="/art/1f319.svg" alt=""></div>
