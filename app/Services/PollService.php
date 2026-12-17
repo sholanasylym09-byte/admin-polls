@@ -42,10 +42,11 @@ $check(count($row['options']??[])===$q->options->count(),$key);
 foreach($q->options as $j=>$o)$check($o->id==($row['options'][$j]['id']??0),$key);
 }
 $q->fill($attrs+['position'=>$i,'text'=>$row['text']]);$p->questions()->save($q);$used[$q->id]=1;
-if($fixed)foreach($q->options as $o)DB::table('options')->where('id',$o->id)->update(['text'=>bin2hex(random_bytes(20))]);
+// Temporarily free only renamed labels so two options can exchange text.
+if($fixed)foreach($q->options as $idx=>$o)if($o->text!==$row['options'][$idx]['text'])DB::table('options')->where('id',$o->id)->update(['text'=>bin2hex(random_bytes(20))]);
 foreach($row['options']??[] as $j=>$opt){
 $o=$fixed?$q->options[$j]:new Option;
-$o->fill(['text'=>$opt['text'],'position'=>$j]);if($fixed&&!$o->isDirty())DB::table('options')->where('id',$o->id)->update(['text'=>$o->text]);
+$o->fill(['text'=>$opt['text'],'position'=>$j]);
 $q->options()->save($o);$refs["$i:$j"]=$o->id;
 }
 }return $p;
@@ -61,6 +62,12 @@ function transition(Poll $p,string $status){
 DB::transaction(function()use($p,$status){
 $p=Poll::lockForUpdate()->findOrFail($p->id);
 if($status==='closed'?$p->status!=='published':($status!=='published'||$p->status==='published'||!$p->questions()->exists()||($p->status==='closed'&&$p->ends_at&&$p->ends_at<=now())))throw ValidationException::withMessages(['status'=>'Недопустимый переход или истёк период']);
+if($status==='published'){
+$input=$p->only('title','description','category_id');
+$input['questions']=$this->structure($p->load('questions.options'));
+$req=\App\Http\Requests\PollRequest::create('/','POST',$input);
+$req->setContainer(app())->setRedirector(app('redirect'))->validateResolved();
+}
 $p->status=$status;$p->save();
 });}
 }

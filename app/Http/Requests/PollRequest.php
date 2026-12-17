@@ -20,7 +20,8 @@ $seen=[];
 foreach($q['options']??[] as $j=>$o){$key=mb_strtolower($o['text']);if(isset($seen[$key]))$err("options.$j.text",'Повтор варианта');$seen[$key]=1;}
 if($q['type']==='multiple'?(!isset($q['min_choices'],$q['max_choices'])||$q['min_choices']>$q['max_choices']||$q['max_choices']>$n):(isset($q['min_choices'])||isset($q['max_choices'])))$err('min_choices','Проверьте границы выбора');
 if(($q['type']==='scale')!==isset($q['scale_max']))$err('scale_max','Проверьте шкалу');
-if($c=$q['condition']??null){
+if(isset($q['condition'])&&$q['condition']!==''){
+$c=$q['condition'];
 if(!preg_match('/^(\d+):(\d+)$/D',$c,$m)||$m[1]>=$i||($this->questions[$m[1]]['type']??'')!=='single'||!isset($this->questions[$m[1]]['options'][$m[2]]))$err('condition','Укажите вариант предыдущего вопроса');
 }
 }

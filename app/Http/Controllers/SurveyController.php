@@ -17,10 +17,13 @@ if(!session()->has("forms.$code"))session(["forms.$code"=>['nonce'=>$nonce,'star
 else $p->setRelation('questions',session("forms.$code.questions"));
 return view('survey',compact('p','nonce'));
 }
-function send(\App\Http\Requests\SubmitRequest $r,$code){
+function send($code){
+$r=request();
 $result=DB::transaction(function()use($r,$code){
 $l=$this->service->access($code,true);
-if($r->cookie("done_$code")||Response::whereNonce($r->nonce)->lockForUpdate()->first())return false;
+if($r->cookie("done_$code"))return false;
+$r=app(\App\Http\Requests\SubmitRequest::class);
+if(Response::whereNonce($r->nonce)->whereLinkId($l->id)->lockForUpdate()->first())return false;
 $form=session("forms.$code");
 abort_unless($form&&hash_equals($form['nonce'],$r->nonce),422,'Обновите форму');
 $rows=$this->service->validateAnswers($form['questions'],$r->input('answers')??[]);
