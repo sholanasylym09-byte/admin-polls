@@ -3,7 +3,7 @@ namespace App\Providers;
 use Illuminate\Support\Facades\{DB,Gate,Event};
 class AppServiceProvider extends \Illuminate\Support\ServiceProvider{
 function boot():void{
-Gate::define('write',[\App\Policies\AdminPolicy::class,'write']);
+\Illuminate\Support\Facades\RateLimiter::for("survey",fn($r)=>\Illuminate\Cache\RateLimiting\Limit::perMinute(10)->by($r->ip()));Gate::define('write',[\App\Policies\AdminPolicy::class,'write']);
 foreach(['created','updated','deleted'] as $action){
 Event::listen("eloquent.$action: App\\Models\\*",function($event,$data)use($action){
 $m=$data[0];if(app()->runningInConsole()&&!app()->runningUnitTests()||!auth()->check()||!request()->is('admin/*'))return;
